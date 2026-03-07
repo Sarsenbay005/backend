@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+    <div class="container py-lg-5">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-4 fw-bold mb-3">Аренда автомобилей</h1>
+                <p class="lead text-muted mb-4">Выберите автомобиль мечты и оформите аренду за минуты. Выгодные цены, большой выбор марок и моделей.</p>
+                <a href="{% url 'cars:list' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-search me-2"></i>Выбрать автомобиль
+                </a>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <i class="bi bi-car-front display-1 text-primary opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Почему мы</h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-currency-dollar fs-4 text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Выгодные цены</h5>
+                        <p class="card-text text-muted small">Прозрачные тарифы без скрытых платежей. Оплата только за дни аренды.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-lightning-charge fs-4 text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Быстрое бронирование</h5>
+                        <p class="card-text text-muted small">Оформите заявку онлайн за пару минут. Подтверждение в кратчайшие сроки.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-collection fs-4 text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Большой выбор</h5>
+                        <p class="card-text text-muted small">Эконом, бизнес, премиум и внедорожники. Найдёте авто под любую задачу.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-shield-check fs-4 text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Надёжный сервис</h5>
+                        <p class="card-text text-muted small">Проверенные автомобили и честные условия. Ваш комфорт — наш приоритет.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Популярные автомобили</h2>
+            <a href="{% url 'cars:list' %}" class="btn btn-outline-primary">Весь каталог</a>
+        </div>
+        {% if featured_cars %}
+        <div class="row g-4">
+            {% for car in featured_cars %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="card car-card h-100 border-0 shadow-sm">
+                    <a href="{% url 'cars:detail' car.slug %}" class="text-decoration-none text-dark">
+                        <div class="card-img-wrapper position-relative overflow-hidden rounded-top">
+                            {% if car.image %}
+                            <img src="{{ car.image.url }}" class="card-img-top car-img" alt="{{ car.title }}">
+                            {% else %}
+                            <img src="https://loremflickr.com/800/600/car?lock={{ car.pk }}" class="card-img-top car-img" alt="{{ car.title }}" loading="lazy">
+                            {% endif %}
+                            <span class="badge bg-primary position-absolute top-0 end-0 m-2">{{ car.price_per_day|intcomma }} ₸/день</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ car.brand.name }} {{ car.model }}</h5>
+                            <p class="text-muted small mb-0">{{ car.year }} · {{ car.get_transmission_display }} · {{ car.get_fuel_type_display }}</p>
+                        </div>
+                    </a>
+                    <div class="card-footer bg-white border-0 pt-0">
+                        <a href="{% url 'cars:detail' car.slug %}" class="btn btn-outline-primary w-100">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-4">Пока нет автомобилей в каталоге. <a href="{% url 'cars:list' %}">Перейти в каталог</a></p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

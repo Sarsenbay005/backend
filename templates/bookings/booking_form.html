@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load crispy_forms_tags %}
+
+{% block title %}Бронирование — {{ car.brand.name }} {{ car.model }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'cars:list' %}">Каталог</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:detail' car.slug %}">{{ car.brand.name }} {{ car.model }}</a></li>
+            <li class="breadcrumb-item active">Бронирование</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-3">Оформление аренды</h2>
+                    <p class="text-muted mb-4">{{ car.brand.name }} {{ car.model }} ({{ car.year }}) — <strong>{{ car.price_per_day|intcomma }} ₸/день</strong></p>
+                    <form method="post" action="">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <p class="small text-muted">Итоговая сумма будет рассчитана автоматически после выбора дат.</p>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Забронировать</button>
+                    </form>
+                    <a href="{% url 'cars:detail' car.slug %}" class="btn btn-outline-secondary w-100 mt-2">Назад к автомобилю</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
