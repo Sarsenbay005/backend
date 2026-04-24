@@ -1,11 +1,17 @@
-from django import forms
+﻿from django import forms
 from django.core.exceptions import ValidationError
 from datetime import date
-from .models import Booking
-from cars.models import Car
+
+from .models import Booking, PromoCode
 
 
 class BookingForm(forms.ModelForm):
+    promo_code_input = forms.CharField(
+        required=False,
+        label='Промокод',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Например: STUDENT10'}),
+    )
+
     class Meta:
         model = Booking
         fields = ('start_date', 'end_date')
@@ -26,23 +32,24 @@ class BookingForm(forms.ModelForm):
         cleaned = super().clean()
         start = cleaned.get('start_date')
         end = cleaned.get('end_date')
+
         if not start or not end:
             return cleaned
+
         if end < start:
             raise ValidationError('Дата окончания не может быть раньше даты начала.')
+
         if start < date.today():
             raise ValidationError('Дата начала не может быть в прошлом.')
+
         if not self.car or not self.car.is_available or self.car.status != 'available':
             raise ValidationError('Этот автомобиль сейчас недоступен для аренды.')
-        # Проверка пересечения с другими подтверждёнными/ожидающими бронированиями
-        overlapping = Booking.objects.filter(
-            car=self.car
-        ).exclude(
-            status__in=('cancelled', 'completed')
-        ).filter(
-            start_date__lte=end,
-            end_date__gte=start
-        )
-        if overlapping.exists():
-            raise ValidationError('На выбранные даты автомобиль уже забронирован.')
+
+        promo_code_value = cleaned.get('promo_code_input', '').strip().upper()
+        if promo_code_value:
+            promo = PromoCode.objects.filter(code__iexact=promo_code_value).first()
+            if not promo or not promo.is_valid_for_date(date.today()):
+                raise ValidationError('Промокод недействителен или истек.')
+            cleaned['promo_obj'] = promo
+
         return cleaned

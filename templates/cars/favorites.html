@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Избранные автомобили{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Мои избранные</h1>
+    {% if favorites %}
+    <div class="row g-3">
+        {% for item in favorites %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.car.brand.name }} {{ item.car.model }}</h5>
+                    <p class="text-muted small mb-2">{{ item.car.year }} · {{ item.car.get_transmission_display }}</p>
+                    <p class="mb-3"><strong>{{ item.car.price_per_day|intcomma }} ₸/день</strong></p>
+                    <a href="{% url 'cars:detail' item.car.slug %}" class="btn btn-outline-primary w-100">Открыть карточку</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <p class="text-muted">У вас пока нет избранных автомобилей.</p>
+        <a href="{% url 'cars:list' %}" class="btn btn-primary">Перейти в каталог</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

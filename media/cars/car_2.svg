@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<rect width="1200" height="700" fill="#e8fff3"/>
+<rect y="520" width="1200" height="180" fill="#d7f7e6"/>
+<rect x="220" y="320" width="760" height="150" rx="40" fill="#2b9a66"/>
+<rect x="360" y="260" width="360" height="95" rx="25" fill="#38b87a"/>
+<circle cx="370" cy="500" r="65" fill="#0f2544"/><circle cx="370" cy="500" r="30" fill="#ffffff"/>
+<circle cx="830" cy="500" r="65" fill="#0f2544"/><circle cx="830" cy="500" r="30" fill="#ffffff"/>
+<text x="600" y="130" text-anchor="middle" font-size="52" font-family="Arial" fill="#0f2544">AutoRent Demo Car</text>
+</svg>

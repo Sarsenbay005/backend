@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.text import slugify
+from django.conf import settings
 
 
 class Brand(models.Model):
@@ -83,6 +84,21 @@ class Car(models.Model):
         if not self.slug:
             base = f"{self.brand.name}-{self.model}-{self.year}"
             self.slug = slugify(base, allow_unicode=True)
+        # Поддерживаем согласованность статуса авто и бронирований.
+        has_active_bookings = False
+        if self.pk:
+            has_active_bookings = self.bookings.filter(status__in=('confirmed', 'active')).exists()
+
+        if has_active_bookings:
+            self.status = 'rented'
+            self.is_available = False
+        elif self.status == 'maintenance':
+            self.is_available = False
+        elif self.status in ('available', 'rented'):
+            # Если нет активных броней, авто не должно оставаться "rented".
+            self.status = 'available'
+            self.is_available = True
+
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -91,3 +107,57 @@ class Car(models.Model):
     @property
     def display_status(self):
         return dict(self.STATUS_CHOICES).get(self.status, self.status)
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='favorite_cars',
+        verbose_name='Пользователь',
+    )
+    car = models.ForeignKey(
+        Car,
+        on_delete=models.CASCADE,
+        related_name='favorites',
+        verbose_name='Автомобиль',
+    )
+    created_at = models.DateTimeField('Дата добавления', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Избранное'
+        verbose_name_plural = 'Избранное'
+        unique_together = ('user', 'car')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user.username} -> {self.car}'
+
+
+class Review(models.Model):
+    RATING_CHOICES = [(i, f'{i}★') for i in range(1, 6)]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='car_reviews',
+        verbose_name='Пользователь',
+    )
+    car = models.ForeignKey(
+        Car,
+        on_delete=models.CASCADE,
+        related_name='reviews',
+        verbose_name='Автомобиль',
+    )
+    rating = models.PositiveSmallIntegerField('Оценка', choices=RATING_CHOICES)
+    text = models.TextField('Отзыв', max_length=600)
+    created_at = models.DateTimeField('Дата отзыва', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Отзыв'
+        verbose_name_plural = 'Отзывы'
+        unique_together = ('user', 'car')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Отзыв {self.user.username} для {self.car}'

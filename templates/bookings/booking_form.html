@@ -23,7 +23,9 @@
                     <form method="post" action="">
                         {% csrf_token %}
                         {{ form|crispy }}
-                        <p class="small text-muted">Итоговая сумма будет рассчитана автоматически после выбора дат.</p>
+                        <p class="small mb-1"><strong>Демо промокоды:</strong> STUDENT10, MANAGER15</p>
+                        <p class="small text-muted mb-1">Итоговая сумма будет рассчитана автоматически после выбора дат.</p>
+                        <p class="small text-muted">Отмена брони доступна минимум за 1 день до начала аренды. Максимальный срок одной аренды — 30 дней.</p>
                         <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Забронировать</button>
                     </form>
                     <a href="{% url 'cars:detail' car.slug %}" class="btn btn-outline-secondary w-100 mt-2">Назад к автомобилю</a>

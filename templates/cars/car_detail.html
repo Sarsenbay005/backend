@@ -1,5 +1,5 @@
-{% extends 'base.html' %}
-{% load humanize %}
+﻿{% extends 'base.html' %}
+{% load humanize static cars_extras %}
 
 {% block title %}{{ car.brand.name }} {{ car.model }}{% endblock %}
 
@@ -19,7 +19,7 @@
                 {% if car.image %}
                 <img src="{{ car.image.url }}" class="img-fluid w-100" alt="{{ car.title }}" style="max-height: 450px; object-fit: cover;">
                 {% else %}
-                <img src="https://loremflickr.com/1200/600/car?lock={{ car.pk }}" class="img-fluid w-100" alt="{{ car.title }}" style="max-height: 450px; object-fit: cover;">
+                <img src="{% static car.pk|car_placeholder %}" class="img-fluid w-100" alt="{{ car.title }}" style="max-height: 450px; object-fit: cover;">
                 {% endif %}
             </div>
         </div>
@@ -29,15 +29,8 @@
                     <span class="badge bg-secondary mb-2">{{ car.category.name }}</span>
                     <h1 class="h3 fw-bold mb-2">{{ car.brand.name }} {{ car.model }}</h1>
                     <p class="text-muted mb-3">{{ car.year }} год</p>
-                    <div class="d-flex align-items-center mb-4">
-                        <span class="fs-3 fw-bold text-primary">{{ car.price_per_day|intcomma }} ₸</span>
-                        <span class="text-muted ms-2">/ день</span>
-                    </div>
-                    {% if car.is_available and car.status == 'available' %}
-                    <span class="badge bg-success mb-3">Доступен для аренды</span>
-                    {% else %}
-                    <span class="badge bg-warning text-dark mb-3">{{ car.get_status_display }}</span>
-                    {% endif %}
+                    <div class="d-flex align-items-center mb-4"><span class="fs-3 fw-bold text-primary">{{ car.price_per_day|intcomma }} ₸</span><span class="text-muted ms-2">/ день</span></div>
+                    {% if car.is_available and car.status == 'available' %}<span class="badge bg-success mb-3">Доступен для аренды</span>{% else %}<span class="badge bg-warning text-dark mb-3">{{ car.get_status_display }}</span>{% endif %}
                     <hr>
                     <h6 class="fw-semibold mb-2">Характеристики</h6>
                     <ul class="list-unstyled small">
@@ -47,13 +40,41 @@
                         <li class="d-flex justify-content-between py-1"><span class="text-muted">Мест</span><span>{{ car.seats }}</span></li>
                     </ul>
                     <hr>
+                    <div class="mb-3">
+                        {% if avg_rating %}
+                        <span class="text-warning fs-5"><i class="bi bi-star-fill"></i></span>
+                        <strong>{{ avg_rating|floatformat:1 }}/5</strong>
+                        <span class="text-muted">по отзывам</span>
+                        {% else %}
+                        <span class="text-muted">Оценок пока нет</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 mb-3">
+                        <form method="post" action="{% url 'cars:compare_toggle' car.slug %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            {% if car.slug in compare_slugs %}
+                            <button type="submit" class="btn btn-dark"><i class="bi bi-columns-gap me-1"></i>Убрать из сравнения</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-outline-dark"><i class="bi bi-columns-gap me-1"></i>Добавить в сравнение</button>
+                            {% endif %}
+                        </form>
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'cars:favorite_toggle' car.slug %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            {% if is_favorite %}
+                            <button type="submit" class="btn btn-danger"><i class="bi bi-heart-fill me-1"></i>Убрать из избранного</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-heart me-1"></i>В избранное</button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                    </div>
+                    <hr>
                     {% if car.is_available and car.status == 'available' %}
-                    <a href="{% url 'bookings:create' car.slug %}" class="btn btn-primary btn-lg w-100">
-                        <i class="bi bi-calendar-check me-2"></i>Забронировать
-                    </a>
-                    {% if not user.is_authenticated %}
-                    <p class="small text-muted text-center mt-2 mb-0">Для бронирования <a href="{% url 'users:login' %}?next={{ request.path }}">войдите</a> в аккаунт</p>
-                    {% endif %}
+                    <a href="{% url 'bookings:create' car.slug %}" class="btn btn-primary btn-lg w-100"><i class="bi bi-calendar-check me-2"></i>Забронировать</a>
+                    {% if not user.is_authenticated %}<p class="small text-muted text-center mt-2 mb-0">Для бронирования <a href="{% url 'users:login' %}?next={{ request.path }}">войдите</a> в аккаунт</p>{% endif %}
                     {% else %}
                     <button class="btn btn-secondary btn-lg w-100" disabled>Сейчас недоступен</button>
                     {% endif %}
@@ -63,12 +84,40 @@
     </div>
 
     {% if car.description %}
+    <div class="card border-0 shadow-sm mt-4"><div class="card-body"><h5 class="card-title">Описание</h5><p class="card-text text-muted">{{ car.description|linebreaks }}</p></div></div>
+    {% endif %}
+
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-body">
-            <h5 class="card-title">Описание</h5>
-            <p class="card-text text-muted">{{ car.description|linebreaks }}</p>
+            <h5 class="mb-3">Отзывы</h5>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'cars:review_create' car.slug %}" class="mb-4">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-md-3">{{ review_form.rating }}</div>
+                    <div class="col-md-9">{{ review_form.text }}</div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mt-2">Сохранить отзыв</button>
+            </form>
+            {% else %}
+            <p class="text-muted small">Чтобы оставить отзыв, <a href="{% url 'users:login' %}?next={{ request.path }}">войдите</a>.</p>
+            {% endif %}
+
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="border rounded p-3 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ review.user.username }}</strong>
+                        <span class="text-warning">{{ review.rating }}★</span>
+                    </div>
+                    <div class="small text-muted mb-1">{{ review.created_at|date:"d.m.Y H:i" }}</div>
+                    <div>{{ review.text }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="text-muted mb-0">Пока никто не оставил отзыв.</p>
+            {% endif %}
         </div>
     </div>
-    {% endif %}
 </div>
 {% endblock %}

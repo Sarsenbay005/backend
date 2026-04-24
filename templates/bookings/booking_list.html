@@ -26,12 +26,20 @@
                         <br><small class="text-muted">{{ b.car.year }}</small>
                     </td>
                     <td>{{ b.start_date|date:"d.m.Y" }} — {{ b.end_date|date:"d.m.Y" }}</td>
-                    <td>{{ b.total_price|intcomma }} ₸</td>
+                    <td>
+                        <div>{{ b.total_price|intcomma }} ₸</div>
+                        {% if b.discount_amount %}
+                        <small class="text-success">-{{ b.discount_amount|intcomma }} ₸ ({{ b.promo_code.code }})</small><br>
+                        <small class="fw-semibold">К оплате: {{ b.final_price|intcomma }} ₸</small>
+                        {% endif %}
+                    </td>
                     <td>
                         {% if b.status == 'pending' %}
                         <span class="badge bg-warning text-dark">{{ b.display_status }}</span>
                         {% elif b.status == 'confirmed' %}
                         <span class="badge bg-success">{{ b.display_status }}</span>
+                        {% elif b.status == 'active' %}
+                        <span class="badge bg-primary">{{ b.display_status }}</span>
                         {% elif b.status == 'cancelled' %}
                         <span class="badge bg-secondary">{{ b.display_status }}</span>
                         {% else %}
@@ -39,7 +47,7 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if b.status == 'pending' %}
+                        {% if b.can_user_cancel %}
                         <form action="{% url 'bookings:cancel' b.pk %}" method="post" class="d-inline" onsubmit="return confirm('Отменить бронирование?');">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-outline-danger btn-sm">Отменить</button>

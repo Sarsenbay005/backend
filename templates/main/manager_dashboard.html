@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Панель менеджера{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Панель менеджера</h1>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted small">Ожидают</div><div class="h3 mb-0">{{ pending_count }}</div></div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted small">Подтверждены</div><div class="h3 mb-0">{{ confirmed_count }}</div></div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted small">Активные</div><div class="h3 mb-0">{{ active_count }}</div></div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted small">Выручка</div><div class="h3 mb-0">{{ revenue_total|intcomma }} ₸</div></div></div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white"><strong>Последние бронирования</strong></div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Пользователь</th>
+                        <th>Авто</th>
+                        <th>Период</th>
+                        <th>К оплате</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in latest_bookings %}
+                    <tr>
+                        <td>{{ b.user.username }}</td>
+                        <td>{{ b.car.brand.name }} {{ b.car.model }}</td>
+                        <td>{{ b.start_date|date:"d.m" }} - {{ b.end_date|date:"d.m" }}</td>
+                        <td>{{ b.final_price|intcomma }} ₸</td>
+                        <td>{{ b.get_status_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">Пока нет данных</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

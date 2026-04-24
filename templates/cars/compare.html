@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Сравнение автомобилей{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Сравнение автомобилей</h1>
+    {% if cars %}
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Параметр</th>
+                    {% for car in cars %}
+                    <th>
+                        {{ car.brand.name }} {{ car.model }}
+                        <div><a href="{% url 'cars:detail' car.slug %}" class="small">Открыть</a></div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr><th>Цена/день</th>{% for car in cars %}<td>{{ car.price_per_day|intcomma }} ₸</td>{% endfor %}</tr>
+                <tr><th>Год</th>{% for car in cars %}<td>{{ car.year }}</td>{% endfor %}</tr>
+                <tr><th>Трансмиссия</th>{% for car in cars %}<td>{{ car.get_transmission_display }}</td>{% endfor %}</tr>
+                <tr><th>Топливо</th>{% for car in cars %}<td>{{ car.get_fuel_type_display }}</td>{% endfor %}</tr>
+                <tr><th>Мест</th>{% for car in cars %}<td>{{ car.seats }}</td>{% endfor %}</tr>
+                <tr><th>Рейтинг</th>{% for car in cars %}<td>{% if car.avg_rating %}{{ car.avg_rating|floatformat:1 }}/5{% else %}—{% endif %}</td>{% endfor %}</tr>
+                <tr><th>Статус</th>{% for car in cars %}<td>{{ car.get_status_display }}</td>{% endfor %}</tr>
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <p class="text-muted">Вы еще не добавили авто в сравнение.</p>
+        <a href="{% url 'cars:list' %}" class="btn btn-primary">Выбрать автомобили</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

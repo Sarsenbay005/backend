@@ -27,6 +27,9 @@
                         <a class="nav-link" href="{% url 'cars:list' %}">Каталог</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cars:compare' %}">Сравнение</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'main:about' %}">О нас</a>
                     </li>
                     <li class="nav-item">
@@ -36,6 +39,14 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'bookings:list' %}">Мои бронирования</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cars:favorites' %}">Избранное</a>
+                    </li>
+                    {% if user.is_staff or user.username == 'manager' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'main:manager_dashboard' %}">Панель менеджера</a>
+                    </li>
+                    {% endif %}
                     {% endif %}
                 </ul>
                 <ul class="navbar-nav">
@@ -44,6 +55,10 @@
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ user.username }}</a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{% url 'bookings:list' %}">Мои бронирования</a></li>
+                            <li><a class="dropdown-item" href="{% url 'cars:favorites' %}">Избранное</a></li>
+                            {% if user.is_staff or user.username == 'manager' %}
+                            <li><a class="dropdown-item" href="{% url 'main:manager_dashboard' %}">Панель менеджера</a></li>
+                            {% endif %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}">Выйти</a></li>
                         </ul>
